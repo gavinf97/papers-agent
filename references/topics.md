@@ -49,3 +49,15 @@ from other journals.
 
 Drop papers that are purely domain biology/medicine with no AI/ML or meta-research
 angle (e.g. a wet-lab mechanism paper with no computational-methods framing).
+
+**Tracked authors — always keep.** Any candidate carrying a `tracked_author` field
+(set by the fetch script, which searches these people across *all* journals and
+preprint servers, not only the list above) is kept regardless of topic. Prefix its
+rationale with `**[Author: <name>]**` (comma-join if several), then give the usual
+one-line reason. Current list:
+
+- Rob Finn — EMBL-EBI (MGnify, HMMER, metagenomics)
+- Alex Bateman — EMBL-EBI (UniProt, InterPro, Pfam)
+- Patrick Aloy — IRB Barcelona (structural/chemical systems biology, bioactivity signatures)
+
+To add someone, edit `TRACKED_AUTHORS` in `scripts/fetch_recent_papers.py` and this list.

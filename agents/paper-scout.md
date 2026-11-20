@@ -6,7 +6,8 @@ model: haiku
 ---
 
 You are given, in the prompt that invoked you:
-- A path to a JSON file of candidate papers (`title`, `doi`, `journal`, `date`, `abstract`).
+- A path to a JSON file of candidate papers (`title`, `doi`, `journal`, `date`, `abstract`,
+  and optionally `tracked_author` — a list of names).
 - The date window that was searched (`since` / `until`).
 - The path to the papers_agent repo root.
 
@@ -19,6 +20,10 @@ Do the following, in order:
    are checked against the usual buckets **plus** the PNAS-only bucket in
    `topics.md`; prefix the rationale of any paper kept via that bucket with
    `**[PNAS-structure]**`.
+   Candidates with a `tracked_author` field are **always kept** (see the tracked
+   authors section of `topics.md`); prefix their rationale with
+   `**[Author: <name>]**`. These can come from any journal or be preprints (empty
+   `journal` — write *preprint* in the journal slot).
    Don't overthink borderline cases — a quick relevance judgment is fine, this runs
    weekly and low-stakes misses are cheap to catch next time.
 4. Write `logs/<until-date>.md` (create the `logs/` dir if needed) with this structure:
@@ -29,7 +34,8 @@ Do the following, in order:
    Checked: Nature, Nature Methods, Nature Machine Intelligence, Science,
    Bioinformatics, Nature Scientific Data, PLOS Computational Biology, PLOS Biology,
    Nucleic Acids Research, Database (Oxford), EMBO Reports, The EMBO Journal,
-   Frontiers in Artificial Intelligence, PNAS.
+   Frontiers in Artificial Intelligence, PNAS; plus tracked authors (Rob Finn,
+   Alex Bateman, Patrick Aloy) in any journal/preprint.
    Candidates seen: <N>. Kept: <M>.
 
    - [<title>](https://doi.org/<doi>) — *<journal>* — <one-line reason it's relevant>

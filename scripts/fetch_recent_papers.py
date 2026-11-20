@@ -7,6 +7,8 @@ to stdout: [{title, doi, journal, date, abstract}, ...].
 import argparse
 import json
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -31,6 +33,21 @@ JOURNALS = [
 ]
 
 
+# Researchers whose papers are always pulled in, from ANY journal or preprint
+# server (not just JOURNALS above). Queries were checked against Europe PMC for
+# name collisions: "Bateman A" alone matches several unrelated people, so it is
+# pinned by ORCID (catches preprints) or EMBL-EBI's Hinxton affiliation.
+TRACKED_AUTHORS = [
+    {"name": "Rob Finn", "query": 'AUTH:"Finn RD"'},  # EMBL-EBI (MGnify, HMMER)
+    {"name": "Alex Bateman",  # EMBL-EBI (UniProt, InterPro, Pfam)
+     "query": '(AUTHORID:"0000-0002-6982-4660" OR (AUTH:"Bateman A" AND AFF:"Hinxton"))'},
+    {"name": "Patrick Aloy", "query": 'AUTH:"Aloy P"'},  # IRB Barcelona
+]
+
+MAX_ATTEMPTS = 4
+REQUEST_TIMEOUT = 120  # combined 14-journal query regularly takes >30s
+
+
 def build_query(since: str, until: str) -> str:
     journal_clause = " OR ".join(f'JOURNAL:"{j}"' for j in JOURNALS)
     return f'({journal_clause}) AND FIRST_PDATE:[{since} TO {until}]'
@@ -46,8 +63,36 @@ def fetch_page(query: str, cursor_mark: str, page_size: int = 100) -> dict:
     }
     url = f"{EUROPEPMC_URL}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"User-Agent": "papers-agent/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == MAX_ATTEMPTS:
+                raise
+            err = e
+        except (TimeoutError, urllib.error.URLError) as e:
+            if attempt == MAX_ATTEMPTS:
+                raise
+            err = e
+        wait = 10 * attempt
+        print(f"Europe PMC request failed ({err}); retry {attempt}/{MAX_ATTEMPTS - 1} in {wait}s",
+              file=sys.stderr)
+        time.sleep(wait)
+
+
+def fetch_all(query: str) -> list[dict]:
+    """All records for a query, following cursor pagination."""
+    records = []
+    cursor_mark = "*"
+    while True:
+        page = fetch_page(query, cursor_mark)
+        hits = page.get("resultList", {}).get("result", [])
+        records.extend(hits)
+        next_cursor = page.get("nextCursorMark")
+        if not next_cursor or next_cursor == cursor_mark or not hits:
+            return records
+        cursor_mark = next_cursor
 
 
 def extract(record: dict) -> dict | None:
@@ -75,25 +120,25 @@ def main():
     args = parser.parse_args()
 
     exclude = {d.strip() for d in args.exclude_dois.split(",") if d.strip()}
-    query = build_query(args.since, args.until)
-    results = []
-    cursor_mark = "*"
-    seen_dois = set()
+    results = {}  # doi -> item, insertion-ordered
 
-    while True:
-        page = fetch_page(query, cursor_mark)
-        hits = page.get("resultList", {}).get("result", [])
-        for record in hits:
+    for record in fetch_all(build_query(args.since, args.until)):
+        item = extract(record)
+        if item:
+            results.setdefault(item["doi"], item)
+
+    date_clause = f"FIRST_PDATE:[{args.since} TO {args.until}]"
+    for author in TRACKED_AUTHORS:
+        for record in fetch_all(f"{author['query']} AND {date_clause}"):
             item = extract(record)
-            if item and item["doi"] not in seen_dois:
-                seen_dois.add(item["doi"])
-                results.append(item)
+            if not item:
+                continue
+            item = results.setdefault(item["doi"], item)
+            tags = item.setdefault("tracked_author", [])
+            if author["name"] not in tags:
+                tags.append(author["name"])
 
-        next_cursor = page.get("nextCursorMark")
-        if not next_cursor or next_cursor == cursor_mark or not hits:
-            break
-        cursor_mark = next_cursor
-
+    results = list(results.values())
     if exclude:
         results = [r for r in results if r["doi"] not in exclude]
 
