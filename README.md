@@ -13,7 +13,7 @@ PLOS Biology, Nucleic Acids Research, Database (Oxford), EMBO Reports, The EMBO
 Journal, Frontiers in Artificial Intelligence, and PNAS** for papers published
 since the last run (PNAS also gets extra protein-structure / intrinsically
 disordered protein criteria), plus anything by tracked authors (Rob Finn,
-Alex Bateman, Patrick Aloy) in any journal or preprint server, filters them against the taxonomy in
+Alex Bateman, Patrick Aloy, Alan Bridge) in any journal or preprint server, filters them against the taxonomy in
 [`references/topics.md`](references/topics.md), and:
 
 - Writes `logs/<date>.md` — a dated, git-tracked record of DOI links for provenance.

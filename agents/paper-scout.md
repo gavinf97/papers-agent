@@ -38,7 +38,7 @@ Do the following, in order:
    Bioinformatics, Nature Scientific Data, PLOS Computational Biology, PLOS Biology,
    Nucleic Acids Research, Database (Oxford), EMBO Reports, The EMBO Journal,
    Frontiers in Artificial Intelligence, PNAS; plus tracked authors (Rob Finn,
-   Alex Bateman, Patrick Aloy) in any journal/preprint.
+   Alex Bateman, Patrick Aloy, Alan Bridge) in any journal/preprint.
    Candidates seen: <N>. Kept: <M>.
 
    - [<title>](https://doi.org/<doi>) — *<journal>* — <one-line reason it's relevant>

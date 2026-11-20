@@ -37,13 +37,15 @@ JOURNALS = [
 
 # Researchers whose papers are always pulled in, from ANY journal or preprint
 # server (not just JOURNALS above). Queries were checked against Europe PMC for
-# name collisions: "Bateman A" alone matches several unrelated people, so it is
-# pinned by ORCID (catches preprints) or EMBL-EBI's Hinxton affiliation.
+# name collisions: "Bateman A" and "Bridge A" alone match unrelated people, so
+# they are pinned by ORCID (catches preprints) or institutional affiliation.
 TRACKED_AUTHORS = [
     {"name": "Rob Finn", "query": 'AUTH:"Finn RD"'},  # EMBL-EBI (MGnify, HMMER)
     {"name": "Alex Bateman",  # EMBL-EBI (UniProt, InterPro, Pfam)
      "query": '(AUTHORID:"0000-0002-6982-4660" OR (AUTH:"Bateman A" AND AFF:"Hinxton"))'},
     {"name": "Patrick Aloy", "query": 'AUTH:"Aloy P"'},  # IRB Barcelona
+    {"name": "Alan Bridge",  # SIB Swiss Institute of Bioinformatics (Swiss-Prot, Rhea, PROSITE)
+     "query": '(AUTHORID:"0000-0003-2148-9135" OR (AUTH:"Bridge A" AND AFF:"Swiss Institute of Bioinformatics"))'},
 ]
 
 MAX_ATTEMPTS = 4

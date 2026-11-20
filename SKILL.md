@@ -10,7 +10,7 @@ description: >
   EMBO Reports, The EMBO Journal, Frontiers in Artificial Intelligence, and PNAS
   (where major protein-structure and intrinsically disordered protein papers are
   also flagged) for new relevant papers since the last run, plus any new paper or
-  preprint by tracked authors (Rob Finn, Alex Bateman, Patrick Aloy) in any venue;
+  preprint by tracked authors (Rob Finn, Alex Bateman, Patrick Aloy, Alan Bridge) in any venue;
   logs DOI links to a dated file for provenance, and reports a clickable DOI list back
   to the user. User-triggered only, run roughly weekly — not scheduled/automated.
   Trigger on "run the papers agent", "check for new papers", "weekly literature

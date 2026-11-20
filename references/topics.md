@@ -61,5 +61,6 @@ dropped by the fetch script before they reach you. Current list:
 - Rob Finn — EMBL-EBI (MGnify, HMMER, metagenomics)
 - Alex Bateman — EMBL-EBI (UniProt, InterPro, Pfam)
 - Patrick Aloy — IRB Barcelona (structural/chemical systems biology, bioactivity signatures)
+- Alan Bridge — SIB Swiss Institute of Bioinformatics (Swiss-Prot/UniProt, Rhea, PROSITE)
 
 To add someone, edit `TRACKED_AUTHORS` in `scripts/fetch_recent_papers.py` and this list.
