@@ -54,7 +54,9 @@ angle (e.g. a wet-lab mechanism paper with no computational-methods framing).
 (set by the fetch script, which searches these people across *all* journals and
 preprint servers, not only the list above) is kept regardless of topic. Prefix its
 rationale with `**[Author: <name>]**` (comma-join if several), then give the usual
-one-line reason. Current list:
+one-line reason, then ` — released <date>` (the candidate's exact first-publication
+date). Author papers already reported in a past log (same title, any DOI) are
+dropped by the fetch script before they reach you. Current list:
 
 - Rob Finn — EMBL-EBI (MGnify, HMMER, metagenomics)
 - Alex Bateman — EMBL-EBI (UniProt, InterPro, Pfam)

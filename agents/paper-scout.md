@@ -23,7 +23,10 @@ Do the following, in order:
    Candidates with a `tracked_author` field are **always kept** (see the tracked
    authors section of `topics.md`); prefix their rationale with
    `**[Author: <name>]**`. These can come from any journal or be preprints (empty
-   `journal` — write *preprint* in the journal slot).
+   `journal` — write *preprint* in the journal slot). For these, also give the
+   exact release date from the candidate's `date` field: append
+   ` — released <YYYY-MM-DD>` to the log line after the rationale, and to the
+   report bullet after the DOI URL.
    Don't overthink borderline cases — a quick relevance judgment is fine, this runs
    weekly and low-stakes misses are cheap to catch next time.
 4. Write `logs/<until-date>.md` (create the `logs/` dir if needed) with this structure:

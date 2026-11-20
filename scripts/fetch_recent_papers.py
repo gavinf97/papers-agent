@@ -6,7 +6,9 @@ to stdout: [{title, doi, journal, date, abstract}, ...].
 """
 import argparse
 import json
+import re
 import sys
+from pathlib import Path
 import time
 import urllib.error
 import urllib.parse
@@ -46,6 +48,27 @@ TRACKED_AUTHORS = [
 
 MAX_ATTEMPTS = 4
 REQUEST_TIMEOUT = 120  # combined 14-journal query regularly takes >30s
+
+
+LOGS_DIR = Path(__file__).resolve().parent.parent / "logs"
+LOG_TITLE_RE = re.compile(r"^- \[(.+?)\]\(https://doi\.org/", re.M)
+
+
+def norm_title(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+
+
+def logged_titles() -> set[str]:
+    """Normalised titles of every paper already reported in a past log.
+
+    Catches tracked-author papers already captured under a different DOI
+    (e.g. preprint reported earlier, journal version now), which the DOI
+    exclude list cannot see.
+    """
+    titles = set()
+    for log in LOGS_DIR.glob("*.md"):
+        titles.update(norm_title(t) for t in LOG_TITLE_RE.findall(log.read_text()))
+    return titles
 
 
 def build_query(since: str, until: str) -> str:
@@ -137,6 +160,28 @@ def main():
             tags = item.setdefault("tracked_author", [])
             if author["name"] not in tags:
                 tags.append(author["name"])
+
+    # Tracked-author papers: drop ones already captured in a past log (by title),
+    # and collapse preprint/journal pairs within this run (keep the journal one).
+    past = logged_titles()
+    by_title = {}
+    for doi, item in list(results.items()):
+        if not item.get("tracked_author"):
+            continue
+        key = norm_title(item["title"])
+        if key in past:
+            del results[doi]
+            continue
+        other = by_title.get(key)
+        if other is None:
+            by_title[key] = item
+            continue
+        keep, drop = (other, item) if other["journal"] or not item["journal"] else (item, other)
+        for name in drop["tracked_author"]:
+            if name not in keep["tracked_author"]:
+                keep["tracked_author"].append(name)
+        del results[drop["doi"]]
+        by_title[key] = keep
 
     results = list(results.values())
     if exclude:
